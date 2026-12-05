@@ -3649,12 +3649,12 @@
 
                 // Tang nhe toc do len 18 px/giay, van giu hai dai phim dong bo.
                 // Thoi gian lap vong tu tinh theo chieu dai tung dai phim.
-                const sharedSpeed = 100;
+                const sharedSpeed = 75;
                 const bottomDuration = bottomDistance / sharedSpeed;
                 const topDuration = topDistance / sharedSpeed;
 
-                photoTrack.style.animationDuration = bottomDuration.toFixed(2) + 's';
-                topPhotoTrack.style.animationDuration = topDuration.toFixed(2) + 's';
+                photoTrack.style.setProperty('animation-duration', bottomDuration.toFixed(2) + 's', 'important');
+topPhotoTrack.style.setProperty('animation-duration', topDuration.toFixed(2) + 's', 'important');
                 photoTrack.style.animationTimingFunction = 'linear';
                 topPhotoTrack.style.animationTimingFunction = 'linear';
             }
