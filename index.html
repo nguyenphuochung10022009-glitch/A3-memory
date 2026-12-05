@@ -2419,12 +2419,93 @@
             .members-page .member-photo,#members .member-photo {transition:none !important;}
         }
 
-        /* Tren dien thoai: de thanh menu cuon di cung trang, khong che noi dung */
+        /* Mobile menu: sticky + hide/show theo huong cuon */
         @media (max-width: 760px) {
-            header {
-                position: static !important;
-                top: auto !important;
+            body { scroll-padding-top: 72px; }
+            body > header {
+                position: -webkit-sticky !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 9999 !important;
+                transform: translate3d(0, 0, 0) !important;
+                transition: transform .30s ease !important;
+                will-change: transform;
             }
+            body > header.mobile-nav-hidden {
+                transform: translate3d(0, -110%, 0) !important;
+                pointer-events: none !important;
+            }
+        }
+
+        /* LIQUID GLASS MENU — lớp kính trong và ánh sáng chuyển động */
+        header {
+            position: sticky;
+            isolation: isolate;
+            overflow: hidden;
+            background: rgba(242, 248, 255, .70) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+            backdrop-filter: blur(22px) saturate(155%);
+            border-bottom: 1px solid rgba(255,255,255,.78) !important;
+            box-shadow: 0 8px 28px rgba(72, 111, 157, .10),
+                        inset 0 1px 0 rgba(255,255,255,.9);
+        }
+        header::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: -80% -20%;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 18% 50%, rgba(126,196,255,.34), transparent 34%),
+                radial-gradient(ellipse at 76% 45%, rgba(170,222,232,.36), transparent 32%),
+                linear-gradient(105deg, rgba(255,255,255,.42), rgba(219,238,255,.12), rgba(255,255,255,.36));
+            background-size: 150% 150%;
+            animation: a3LiquidGlow 11s ease-in-out infinite alternate;
+        }
+        .nav-wrap { position: relative; z-index: 1; }
+        nav a {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border: 1px solid transparent;
+            transition: color .28s ease, transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+        }
+        nav a::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            border-radius: inherit;
+            opacity: 0;
+            transform: scale(.72);
+            background: linear-gradient(115deg, rgba(255,255,255,.94), rgba(194,225,255,.78) 48%, rgba(210,241,244,.82));
+            box-shadow: inset 0 1px 2px rgba(255,255,255,.95), 0 4px 14px rgba(91,131,181,.13);
+            transition: opacity .28s ease, transform .38s cubic-bezier(.2,.8,.2,1);
+        }
+        nav a:hover, nav a:focus-visible {
+            color: #31577e !important;
+            border-color: rgba(255,255,255,.88);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 16px rgba(91,131,181,.12);
+            outline: none;
+        }
+        nav a:hover::before, nav a:focus-visible::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+        @keyframes a3LiquidGlow {
+            0% { transform: translateX(-3%) translateY(-2%) rotate(-2deg); }
+            100% { transform: translateX(3%) translateY(2%) rotate(2deg); }
+        }
+        @media (max-width: 760px) {
+            header { background: rgba(242,248,255,.78) !important; }
+            .nav-wrap { gap: 10px; }
+            nav a { -webkit-tap-highlight-color: transparent; }
+            nav a:active::before { opacity: 1; transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            header::before { animation: none; }
+            nav a, nav a::before { transition: none; }
         }
 
 </style>
@@ -3872,6 +3953,70 @@ topPhotoTrack.style.setProperty('animation-duration', topDuration.toFixed(2) + '
           memberRoot.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('member-card')){e.preventDefault();e.target.click();}});
         }
       })();
+    </script>
+
+
+    <script>
+    // Mobile navigation: hide after scrolling down; reveal as soon as scrolling up.
+    (function () {
+      const header = document.querySelector('body > header');
+      if (!header) return;
+
+      const mobile = window.matchMedia('(max-width: 760px)');
+      let previousY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+      let downDistance = 0;
+      let upDistance = 0;
+      let hidden = false;
+
+      function setHidden(value) {
+        if (hidden === value) return;
+        hidden = value;
+        header.classList.toggle('mobile-nav-hidden', hidden);
+      }
+
+      function onScroll() {
+        const y = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+        if (!mobile.matches) {
+          setHidden(false);
+          downDistance = upDistance = 0;
+          previousY = y;
+          return;
+        }
+
+        const delta = y - previousY;
+        previousY = y;
+
+        if (y < 65) {
+          downDistance = upDistance = 0;
+          setHidden(false);
+          return;
+        }
+
+        if (delta > 0) {
+          downDistance += delta;
+          upDistance = 0;
+          if (downDistance >= 18) setHidden(true);
+        } else if (delta < 0) {
+          upDistance += -delta;
+          downDistance = 0;
+          if (upDistance >= 5) setHidden(false);
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', function () {
+        previousY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+        downDistance = upDistance = 0;
+        setHidden(false);
+      }, { passive: true });
+      if (mobile.addEventListener) mobile.addEventListener('change', function () {
+        downDistance = upDistance = 0;
+        previousY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+        setHidden(false);
+      });
+      setHidden(false);
+    })();
     </script>
 
 </body>
