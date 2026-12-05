@@ -1923,7 +1923,15 @@
         .film-section-top { display:flex; justify-content:space-between; gap:16px; padding: 0 4px 14px; color:#8edce8; font-size:11px; letter-spacing:.17em; font-weight:800; }
         .film-viewport { position:relative; overflow:hidden; padding: 20px 0 24px; background:rgba(255,255,255,.035); border-top:1px solid rgba(255,255,255,.13); border-bottom:1px solid rgba(255,255,255,.13); }
         .film-track { display:flex; width:max-content; gap:16px; animation: filmMove var(--film-duration, 80s) linear infinite; }
-        .film-viewport:hover .film-track { animation-play-state:paused; }
+        @media (hover: hover) and (pointer: fine) {
+            .film-viewport:hover .film-track { animation-play-state:paused; }
+        }
+        /* Dien thoai cam ung khong giu trang thai hover lam dung dai phim. */
+        @media (hover: none), (pointer: coarse) {
+            .film-viewport:hover .film-track,
+            .film-top-reel:hover .film-top-track,
+            .name-lane:hover .name-track { animation-play-state:running !important; }
+        }
         .film-item { position:relative; flex:0 0 250px; height:178px; overflow:hidden; border:7px solid #f2eee3; border-bottom-width:17px; background:#172b40; box-shadow:0 12px 28px rgba(0,0,0,.28); }
         .film-item img { width: 100%; height:100%; display:block; object-fit: contain; object-position: center; }
         .film-empty { height:100%; display:grid; place-items:center; padding:12px; text-align:center; color:#c8d7e7; font-size:12px; letter-spacing:.08em; background:linear-gradient(135deg,#18314a,#263f58); }
@@ -2029,7 +2037,21 @@
         @keyframes namesLeft { from { transform:translateX(0); } to { transform:translateX(-50%); } }
         .film-page .page-actions a { color:#aeeaf0; }
         @media (max-width:600px) { .film-item { flex-basis:190px; height:140px; } .film-section-top { font-size:9px; letter-spacing:.1em; } .name-card { padding:10px 13px; font-size:12px; } .film-section,.names-section { width:calc(100% - 22px); } }
-        @media (prefers-reduced-motion: reduce) { .film-track,.name-track { animation:none; } }
+        /* Cac dai phim va ten thanh vien van chay theo yeu cau cua trang ky niem,
+           ke ca khi dien thoai dang bat che do giam chuyen dong. */
+        @media (prefers-reduced-motion: reduce) {
+            .film-track {
+                animation-name: filmMove !important;
+                animation-duration: var(--film-duration, 80s) !important;
+                animation-timing-function: linear !important;
+                animation-iteration-count: infinite !important;
+            }
+            .name-track {
+                animation-duration: var(--lane-speed, 34s) !important;
+                animation-timing-function: linear !important;
+                animation-iteration-count: infinite !important;
+            }
+        }
 
 
         /* MAN HINH MO DAU THUOC PHIM */
@@ -2396,6 +2418,15 @@
             .members-page .member-card,#members .member-card,
             .members-page .member-photo,#members .member-photo {transition:none !important;}
         }
+
+        /* Tren dien thoai: de thanh menu cuon di cung trang, khong che noi dung */
+        @media (max-width: 760px) {
+            header {
+                position: static !important;
+                top: auto !important;
+            }
+        }
+
 </style>
 </head>
 
@@ -2429,7 +2460,7 @@
                     <span class="collage-doodle doodle-one">✳</span>
                     <span class="collage-doodle doodle-two">✦</span>
                     <span class="collage-doodle doodle-three">♡</span>
-                    <div class="polaroid polaroid-left"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/fyfV1ZNc/IMG-5715.jpg alt="Kỷ niệm A3" loading="eager"></div>
+                    <div class="polaroid polaroid-left"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/CxS7YJ9q/IMG-7992.jpg" alt="Kỷ niệm A3" loading="eager"></div>
                     <div class="polaroid polaroid-right"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/6ptcwzFL/z7234834973926-a753862e5e6b9dcfebd5ff0e0855c37c.jpg" alt="Khoảnh khắc bên nhau" loading="lazy"></div>
                     <div class="polaroid polaroid-main"><span class="polaroid-tape"></span>
                         <div class="cover-slideshow">
@@ -2438,7 +2469,7 @@
                         </div>
                     </div>
                     <div class="polaroid polaroid-bottom"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/fRDCZ51K/z7235820692484-cf4e052ba64b12063759a662ecd4ebe3.jpg" alt="Những ngày đáng nhớ" loading="lazy"></div>
-                    <div class="polaroid polaroid-small"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/br9Z48h1/IMG-5720.jpg" alt="Một mảnh thanh xuân" loading="lazy"></div>
+                    <div class="polaroid polaroid-small"><span class="polaroid-tape"></span><img src="https://i.postimg.cc/3JmBGz2C/IMG-5463.jpg" alt="Một mảnh thanh xuân" loading="lazy"></div>
                     <span class="collage-caption">THE GOOD OLD DAYS</span>
                 </div>
                 <div class="cover-copy">
@@ -3616,9 +3647,9 @@
                 const topDistance = topPhotoTrack.scrollWidth / 2;
                 if (bottomDistance <= 0 || topDistance <= 0) return;
 
-                // Tang toc do len 60 px/giay, van giu hai dai phim dong bo.
+                // Tang nhe toc do len 18 px/giay, van giu hai dai phim dong bo.
                 // Thoi gian lap vong tu tinh theo chieu dai tung dai phim.
-                const sharedSpeed = 75;
+                const sharedSpeed = 18;
                 const bottomDuration = bottomDistance / sharedSpeed;
                 const topDuration = topDistance / sharedSpeed;
 
